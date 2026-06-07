@@ -3,6 +3,18 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+
+  /* Cosmic-editorial palette (landing). Cold space, warm star. */
+  --space-0: #04050c; /* deep void */
+  --space-1: #090c1c; /* panel */
+  --nebula: #1a1546; /* indigo glow */
+  --star: #ffc987; /* warm stellar accent */
+  --star-hot: #ffe7c2;
+  --ion: #7cc7ff; /* cool ion blue */
+  --violet: #b39dff; /* tertiary */
+  --ink: #eceeffa8;
+  --ink-strong: #f4f5ff;
+  --muted: #98a0c0;
 }
 
 @theme inline {
@@ -10,6 +22,8 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  /* Display serif, used via `font-serif`. */
+  --font-serif: var(--font-fraunces);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -22,5 +36,91 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Thin, theme-tinted scrollbars so overflow areas don't show a glaring light bar
+   over the dark UI. `scrollbar-color` is inherited, so setting it on <html>
+   cascades to every scroll container. */
+html {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 201, 135, 0.28) transparent;
+}
+
+/* --- Landing decorative layers -------------------------------------------- */
+
+/* Layered starfield: three sizes scattered across the viewport. */
+.starfield {
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 18%, #ffffff 0%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 82% 12%, #cfe3ff 0%, transparent 100%),
+    radial-gradient(2px 2px at 67% 74%, #fff3df 0%, transparent 100%),
+    radial-gradient(1px 1px at 28% 62%, #ffffff 0%, transparent 100%),
+    radial-gradient(1px 1px at 91% 47%, #ffffff 0%, transparent 100%),
+    radial-gradient(1px 1px at 44% 32%, #d6e6ff 0%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 9% 82%, #ffffff 0%, transparent 100%),
+    radial-gradient(1px 1px at 58% 9%, #ffffff 0%, transparent 100%),
+    radial-gradient(1px 1px at 74% 88%, #ffe9cf 0%, transparent 100%),
+    radial-gradient(1px 1px at 36% 91%, #ffffff 0%, transparent 100%);
+  background-repeat: no-repeat;
+}
+
+/* Fine film grain over everything, for depth and to kill banding. */
+.grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Single orchestrated load: elements rise + fade, staggered via inline delay. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.06);
+  }
+}
+
+.reveal {
+  opacity: 0;
+  animation: rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    animation: none;
+    opacity: 1;
+  }
+  .orbiting {
+    animation: none !important;
+  }
 }
