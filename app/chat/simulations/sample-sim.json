@@ -1,0 +1,70 @@
+{
+    "engine_type": "DEFAULT",
+    "engine": {
+        "gravity": { "x": 0, "y": 1, "scale": 0.001 }
+    },
+    "bodies": [
+        {
+            "label": "ground",
+            "shape": { "name": "RECTANGLE", "args": { "width": 800, "height": 20 } },
+            "position": { "x": 400, "y": 590 },
+            "options": { "isStatic": true },
+            "render_options": { "fillStyle": "#4a4a4a", "visible": true }
+        },
+        {
+            "label": "wall-left",
+            "shape": { "name": "RECTANGLE", "args": { "width": 20, "height": 600 } },
+            "position": { "x": 10, "y": 300 },
+            "options": { "isStatic": true },
+            "render_options": { "fillStyle": "#4a4a4a", "visible": true }
+        },
+        {
+            "label": "wall-right",
+            "shape": { "name": "RECTANGLE", "args": { "width": 20, "height": 600 } },
+            "position": { "x": 790, "y": 300 },
+            "options": { "isStatic": true },
+            "render_options": { "fillStyle": "#4a4a4a", "visible": true }
+        },
+        {
+            "label": "pendulum-ball",
+            "shape": { "name": "CIRCLE", "args": { "radius": 30 } },
+            "position": { "x": 550, "y": 280 },
+            "options": { "restitution": 0.3, "frictionAir": 0.01, "densitySlider": true },
+            "render_options": { "fillStyle": "#9b59b6", "visible": true }
+        },
+        {
+            "label": "red-box",
+            "shape": { "name": "RECTANGLE", "args": { "width": 70, "height": 70 } },
+            "position": { "x": 150, "y": 200 },
+            "options": { "restitution": 0.6 },
+            "render_options": { "fillStyle": "#e74c3c", "visible": true }
+        },
+        {
+            "label": "blue-ball",
+            "shape": { "name": "CIRCLE", "args": { "radius": 35 } },
+            "position": { "x": 250, "y": 100 },
+            "options": { "restitution": 0.8, "frictionAir": 0.005 },
+            "render_options": { "fillStyle": "#3498db", "visible": true }
+        },
+        {
+            "label": "green-polygon",
+            "shape": { "name": "POLYGON", "args": { "sides": 6, "radius": 40 } },
+            "position": { "x": 600, "y": 450 },
+            "options": { "restitution": 0.4 },
+            "render_options": { "fillStyle": "#2ecc71", "visible": true }
+        }
+    ],
+    "constraints": [
+        {
+            "bodyA": "pendulum-ball",
+            "damping": 0,
+            "label": "pendulum-rope",
+            "length": 200,
+            "lengthSlider": true,
+            "pointA": { "x": 0, "y": 0 },
+            "pointB": { "x": 209, "y": 100 },
+            "stiffness": 0.9,
+            "stiffnessSlider": true
+        }
+    ]
+}
