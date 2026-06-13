@@ -43,7 +43,6 @@ export const ExpressionItemSchema = z.object({
   latex: z.string().optional(),
   color: z.string().optional(),
   hidden: z.boolean().optional(),
-  secret: z.boolean().optional(),
 
   // line / point / fill styling
   lineStyle: LineStyleSchema.optional(),

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Brand from "./components/Brand";
 import SpaceBackdrop from "./components/SpaceBackdrop";
+import LandingAuthLinks from "./components/LandingAuthLinks";
 
 /* --- Orbital-mechanics hero motif ----------------------------------------- */
 
@@ -125,13 +126,7 @@ export default function Home() {
       {/* nav */}
       <header className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-6 sm:px-8">
         <Brand href="/" />
-        <Link
-          href="/chat"
-          className="group inline-flex items-center gap-1.5 rounded-full border border-white/15 px-4 py-2 text-sm text-[var(--ink)] backdrop-blur-sm transition hover:border-[#ffc98766] hover:text-[var(--ink-strong)]"
-        >
-          Open the chat
-          <span className="transition group-hover:translate-x-0.5">→</span>
-        </Link>
+        <LandingAuthLinks />
       </header>
 
       {/* hero */}
@@ -175,7 +170,7 @@ export default function Home() {
             Launch the chat
             <span className="transition group-hover:translate-x-0.5">→</span>
           </Link>
-          <span className="text-sm text-[var(--muted)]">No sign-up. Just ask.</span>
+          <span className="text-sm text-[var(--muted)]">Free to start — sign in to keep your chats.</span>
         </div>
       </section>
 

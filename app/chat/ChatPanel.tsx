@@ -1,42 +1,11 @@
 "use client";
 
+import { useEffect, useRef } from "react";
+
 import MathText from "./utils/MathText";
 
-type Role = "user" | "tutor";
-type Message = { id: number; role: Role; content: string };
-
-// Placeholder conversation until the chat is wired to the backend. The content is
-// intentionally LaTeX-rich (inline $…$ and display $$…$$) to exercise MathText.
-const DUMMY_MESSAGES: Message[] = [
-  {
-    id: 1,
-    role: "tutor",
-    content:
-      "Let's look at a simple pendulum. For small swings its period is $T = 2\\pi\\sqrt{\\tfrac{L}{g}}$, where $L$ is the length and $g \\approx 9.81\\,\\text{m/s}^2$.",
-  },
-  {
-    id: 2,
-    role: "user",
-    content: "So if $L = 1\\,\\text{m}$, what is the period $T$?",
-  },
-  {
-    id: 3,
-    role: "tutor",
-    content:
-      "Plug the numbers in:\n$$T = 2\\pi\\sqrt{\\frac{1}{9.81}} \\approx 2.006\\,\\text{s}.$$\nTry dragging the bob in the simulation to start it swinging.",
-  },
-  {
-    id: 4,
-    role: "user",
-    content: "Nice. Can you remind me how the energy is split?",
-  },
-  {
-    id: 5,
-    role: "tutor",
-    content:
-      "Ignoring friction, the total energy is conserved: $E = \\tfrac{1}{2}mv^2 + mgh$. At the bottom it's all kinetic, at the turning points all potential.",
-  },
-];
+export type Role = "user" | "tutor";
+export type Message = { id: string; role: Role; content: string };
 
 function MessageBubble({ message }: { message: Message }) {
   const isUser = message.role === "user";
@@ -61,7 +30,42 @@ function MessageBubble({ message }: { message: Message }) {
   );
 }
 
-export default function ChatPanel({ className = "" }: { className?: string }) {
+function TypingBubble() {
+  return (
+    <div className="flex flex-col items-start gap-1">
+      <span className="px-1 text-[11px] uppercase tracking-[0.18em] text-[var(--muted)]">
+        Tutor
+      </span>
+      <div className="inline-flex items-center gap-1.5 rounded-2xl border border-white/10 bg-white/[0.05] px-4 py-3">
+        {[0, 1, 2].map((i) => (
+          <span
+            key={i}
+            className="h-1.5 w-1.5 animate-bounce rounded-full bg-[var(--muted)]"
+            style={{ animationDelay: `${i * 0.15}s` }}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export default function ChatPanel({
+  messages,
+  loading = false,
+  className = "",
+}: {
+  messages: Message[];
+  loading?: boolean;
+  className?: string;
+}) {
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  // Keep the latest turn in view.
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [messages, loading]);
+
   return (
     <section
       className={
@@ -70,13 +74,24 @@ export default function ChatPanel({ className = "" }: { className?: string }) {
       }
     >
       <header className="shrink-0 border-b border-white/10 px-5 py-3.5">
-        <h2 className="text-xs uppercase tracking-[0.2em] text-[var(--muted)]">Conversation</h2>
+        <h2 className="text-xs uppercase tracking-[0.2em] text-[var(--muted)]">
+          Conversation
+        </h2>
       </header>
 
-      <div className="flex flex-1 flex-col gap-5 overflow-y-auto px-5 py-5">
-        {DUMMY_MESSAGES.map((m) => (
-          <MessageBubble key={m.id} message={m} />
-        ))}
+      <div ref={scrollRef} className="flex flex-1 flex-col gap-5 overflow-y-auto px-5 py-5">
+        {messages.length === 0 && !loading ? (
+          <div className="m-auto max-w-xs text-center text-sm text-[var(--muted)]">
+            <p className="text-[var(--ink-strong)]">Ask your first question</p>
+            <p className="mt-1.5">
+              Describe a math or physics problem and the tutor will work it out, then
+              build a graph or a runnable simulation to match.
+            </p>
+          </div>
+        ) : (
+          messages.map((m) => <MessageBubble key={m.id} message={m} />)
+        )}
+        {loading && <TypingBubble />}
       </div>
     </section>
   );

@@ -1,11 +1,19 @@
-import { Bodies, Body, Composite, Constraint, Engine, Events } from "matter-js";
+import { Bodies, Body, Composite, Constraint, Engine, Events, IConstraintDefinition } from "matter-js";
 import { SimBodies, SimConstraint, StructuredSimulation, Shapes, EngineType } from "./types";
+
+// The LLM's structured output serializes every optional field as an explicit
+// null (Pydantic Optional[...] = None). matter-js treats those nulls as real
+// values instead of falling back to its defaults — e.g. render.visible:null is
+// falsy so the body is never drawn, and options.density:null makes Body.setDensity
+// produce a NaN mass. Drop every null/undefined key so matter-js uses its defaults.
+const stripNullish = <T extends object>(o: T | undefined): Partial<T> =>
+    o ? (Object.fromEntries(Object.entries(o).filter(([, v]) => v != null)) as Partial<T>) : {};
 
 const buildBody = (bodyDef: SimBodies): Body => {
     const { position, options, render_options, label, shape } = bodyDef;
-    const opts = { ...options, label, render: render_options };
+    const opts = { ...stripNullish(options), label, render: stripNullish(render_options) };
     // densitySlider is UI-only metadata; keep it out of the matter-js body opts.
-    delete opts.densitySlider;
+    delete (opts as { densitySlider?: boolean }).densitySlider;
 
     switch (shape.name) {
         case Shapes.Rectangle:
@@ -29,15 +37,24 @@ const createBody = (bodyDef: SimBodies): Body => {
 };
 
 const createConstraint = (constraintDef: SimConstraint, bodies: Body[]): Constraint => {
-    return Constraint.create({
-        bodyA: bodies.find(b => b.label === constraintDef.bodyA),
-        bodyB: constraintDef.bodyB?bodies.find(b => b.label === constraintDef.bodyB):undefined,
+    // Generated constraints carry the same explicit-null fields as bodies
+    // (damping/stiffness/length/pointA/pointB/label all serialized as null).
+    // Constraint.create mishandles an explicit null length/pointA/pointB, so
+    // strip nullish first and let matter-js compute its defaults. The string
+    // bodyA/bodyB labels are resolved to real bodies and added after stripping;
+    // the UI-only *Slider flags are deliberately not forwarded.
+    const opts = stripNullish<IConstraintDefinition>({
         damping: constraintDef.damping,
         label: constraintDef.label,
         length: constraintDef.length,
         pointA: constraintDef.pointA,
         pointB: constraintDef.pointB,
         stiffness: constraintDef.stiffness,
+    });
+    return Constraint.create({
+        ...opts,
+        bodyA: bodies.find(b => b.label === constraintDef.bodyA),
+        bodyB: constraintDef.bodyB ? bodies.find(b => b.label === constraintDef.bodyB) : undefined,
     });
 };
 
